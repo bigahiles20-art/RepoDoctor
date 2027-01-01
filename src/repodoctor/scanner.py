@@ -21,14 +21,13 @@ MANIFESTS = {
 }
 SECRET_PATTERNS = [
     ("RD.SECRET.ASSIGNMENT", re.compile(
-        r"(?i)\\b(?:api[_-]?key|secret|access[_-]?token|auth[_-]?token|password)"
-        r"\\b\\s*[:=]\\s*['\\"]?[A-Za-z0-9_./+=-]{16,}"
+        r"""(?i)\b(?:api[_-]?key|secret|access[_-]?token|auth[_-]?token|password)\b\s*[:=]\s*['"]?[A-Za-z0-9_./+=-]{16,}"""
     )),
     ("RD.SECRET.PRIVATE_KEY", re.compile(
         r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"
     )),
 ]
-ENV_NAME = re.compile(r"^\\.env(?:\\..+)?$")
+ENV_NAME = re.compile(r"^\.env(?:\..+)?$")
 MAX_FILE_BYTES = 2 * 1024 * 1024
 MAX_FILES = 20_000
 KNOWN_RULES = {
@@ -88,7 +87,7 @@ class ScanResult:
 
 def _matches_exclude(relative_path: str, patterns: tuple[str, ...]) -> bool:
     for pattern in patterns:
-        normalized = pattern.strip().replace("\\\\", "/").rstrip("/")
+        normalized = pattern.strip().replace("\\", "/").rstrip("/")
         if not normalized:
             continue
         if fnmatch.fnmatchcase(relative_path, normalized):
