@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+
 from .report import to_json, to_sarif, to_text
 from .scanner import scan_repository
 
@@ -15,22 +16,27 @@ def build_parser() -> argparse.ArgumentParser:
         description="Read-only repository hygiene diagnostics.",
     )
     parser.add_argument("path", nargs="?", default=".", help="Repository directory (default: current directory)")
+    parser.add_argument("--config", help="Path to a .repodoctor.toml configuration file")
     parser.add_argument("--format", choices=("text", "json", "sarif"), default="text")
     parser.add_argument("--output", help="Write report to this path instead of stdout")
-    parser.add_argument("--fail-on", choices=("high", "medium", "low", "never"), default="high",
-                        help="Exit 1 when findings at or above this severity exist (default: high)")
-    parser.add_argument("--large-file-mb", type=int, default=10,
-                        help="Report files larger than this size in MiB (default: 10)")
+    parser.add_argument(
+        "--fail-on", choices=("high", "medium", "low", "never"), default="high",
+        help="Exit 1 when findings at or above this severity exist (default: high)",
+    )
+    parser.add_argument(
+        "--large-file-mb", type=int, default=None,
+        help="Override the configured large-file threshold in MiB (default: 10)",
+    )
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    if args.large_file_mb < 1:
+    if args.large_file_mb is not None and args.large_file_mb < 1:
         print("error: --large-file-mb must be at least 1", file=sys.stderr)
         return 2
     try:
-        result = scan_repository(args.path, args.large_file_mb)
+        result = scan_repository(args.path, args.large_file_mb, args.config)
     except (OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
