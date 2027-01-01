@@ -18,7 +18,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Install package
+        run: python -m pip install --no-build-isolation .
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
-      - name: Verify CLI
-        run: python -m repodoctor --help
+      - name: Verify installed CLI
+        run: repodoctor --help
