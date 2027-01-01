@@ -5,7 +5,7 @@ from .scanner import ScanResult
 
 
 def to_json(result: ScanResult) -> str:
-    return json.dumps(result.to_dict(), indent=2, ensure_ascii=False) + "\n"
+    return json.dumps(result.to_dict(), indent=2, ensure_ascii=False) + "\\n"
 
 
 def to_text(result: ScanResult) -> str:
@@ -14,15 +14,19 @@ def to_text(result: ScanResult) -> str:
         f"RepoDoctor report: {result.root}",
         f"Files scanned: {result.files_scanned}",
         f"Findings: {summary['high']} high, {summary['medium']} medium, {summary['low']} low",
-        "",
     ]
+    if result.config_file:
+        lines.append(f"Config: {result.config_file}")
+    if result.scan_limit_reached:
+        lines.append("Warning: file scan limit reached; results may be incomplete.")
+    lines.append("")
     if not result.findings:
         lines.append("No findings.")
     for finding in result.findings:
         location = f"{finding.path}:{finding.line}" if finding.line else finding.path
         lines.append(f"[{finding.severity.upper():6}] {finding.rule_id} {location}")
         lines.append(f"         {finding.message}")
-    return "\n".join(lines) + "\n"
+    return "\\n".join(lines) + "\\n"
 
 
 def to_sarif(result: ScanResult) -> str:
@@ -52,10 +56,10 @@ def to_sarif(result: ScanResult) -> str:
         "runs": [{
             "tool": {"driver": {
                 "name": "RepoDoctor",
-                "version": "0.1.0",
+                "version": "0.2.0",
                 "rules": list(rules.values()),
             }},
             "results": results,
         }],
     }
-    return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+    return json.dumps(payload, indent=2, ensure_ascii=False) + "\\n"
